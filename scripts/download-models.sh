@@ -43,6 +43,60 @@ dl_aria2() {
         echo "[WARN] Failed to download $url"
 }
 
+dl_civitai() {
+    local dir="$1"
+    local model_version_id="$2"
+    local file_id="${3:-}"
+    local filename="${4:-}"
+    local marker="$dir/.civitai_${model_version_id}.done"
+
+    if [ -n "$filename" ] && [ -s "$dir/$filename" ]; then
+        echo "[SKIP] Already exists: $dir/$filename"
+        return 0
+    fi
+    if [ -f "$marker" ]; then
+        echo "[SKIP] Civitai model $model_version_id already downloaded."
+        return 0
+    fi
+    if [ -z "${CIVITAI_TOKEN:-}" ]; then
+        echo "[WARN] CIVITAI_TOKEN is not set! Skipping Civitai model $model_version_id${filename:+ ($filename)}."
+        echo "       Set CIVITAI_TOKEN in Vast.ai Template Environment Variables."
+        return 0
+    fi
+
+    local url="https://civitai.red/api/download/models/${model_version_id}"
+    if [ -n "$file_id" ]; then
+        url="${url}?fileId=${file_id}&token=${CIVITAI_TOKEN}"
+    else
+        url="${url}?token=${CIVITAI_TOKEN}"
+    fi
+
+    echo "[CIVITAI] Downloading model version $model_version_id${filename:+ ($filename)} -> $dir"
+    # Use curl -fSL (single GET request) to avoid R2/S3 HEAD 403 errors from wget --content-disposition
+    if [ -n "$filename" ]; then
+        local dest="$dir/$filename"
+        local part="${dest}.part"
+        if curl -fSL --retry 3 --retry-delay 5 -o "$part" "$url" 2>/tmp/civitai_err.txt && [ -s "$part" ]; then
+            mv -f "$part" "$dest"
+            touch "$marker"
+        else
+            rm -f "$part"
+            local err_msg
+            err_msg="$(tr '\n' ' ' < /tmp/civitai_err.txt 2>/dev/null | sed -E 's/token=[A-Za-z0-9_-]+/token=REDACTED/g')"
+            echo "[WARN] Failed to download Civitai model $model_version_id ($err_msg)"
+        fi
+    else
+        if (cd "$dir" && curl -fSL --retry 3 --retry-delay 5 -J -O "$url" 2>/tmp/civitai_err.txt); then
+            touch "$marker"
+        else
+            local err_msg
+            err_msg="$(tr '\n' ' ' < /tmp/civitai_err.txt 2>/dev/null | sed -E 's/token=[A-Za-z0-9_-]+/token=REDACTED/g')"
+            echo "[WARN] Failed to download Civitai model $model_version_id ($err_msg)"
+        fi
+    fi
+    rm -f /tmp/civitai_err.txt
+}
+
 echo "============================================================"
 echo "[1/2] Downloading Qwen-Image 2.1 models (BF16 + INT8) -> $MODELS"
 echo "============================================================"
@@ -63,6 +117,9 @@ dl_aria2 "$MODELS/diffusion_models" \
 dl_aria2 "$MODELS/diffusion_models" \
     "qwen_image_2.1_turbo_int8_convrot.safetensors" \
     "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/diffusion_models/qwen_image_2.1_turbo_int8_convrot.safetensors"
+
+# Civitai FP8 Diffusion Model (FineView / RED QW21 UNLOCKED v2 TI2I — 6.63 GiB, requires CIVITAI_TOKEN)
+dl_civitai "$MODELS/diffusion_models" "3370753" "3258921" "REDQW21-UNLOCKED-v2-FP8-ComfyMCP-builtwithqwen.safetensors"
 
 # Text Encoders (BF16 + INT8) & Prompt Enhancer I2I (INT8)
 dl_aria2 "$MODELS/text_encoders" \
@@ -91,7 +148,7 @@ dl_aria2 "$MODELS/model_patches" \
     "qwen_image_2.1_fun_controlnet_union_int8_convrot.safetensors" \
     "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/model_patches/qwen_image_2.1_fun_controlnet_union_int8_convrot.safetensors"
 
-# LoRAs (ChatR Labs Uncensored Omni + 8-step Turbo; no default Pruna/Comfy turbo LoRAs)
+# LoRAs (Hugging Face — ChatR Labs Uncensored Omni + 8-step Turbo; no default Pruna/Comfy turbo LoRAs)
 dl_aria2 "$MODELS/loras" \
     "chatrlabs-omni-lora-v0.1-bf16.safetensors" \
     "https://huggingface.co/chatrlabs/Qwen-Image-2.1-Uncensored-Omni-LoRA-v0.1/resolve/main/chatrlabs-omni-lora-v0.1-bf16.safetensors?download=true"
@@ -99,6 +156,18 @@ dl_aria2 "$MODELS/loras" \
 dl_aria2 "$MODELS/loras" \
     "chatrlabs-omni-turbo-8step-fp32.safetensors" \
     "https://huggingface.co/chatrlabs/Qwen-Image-2.1-Uncensored-Omni-LoRA-v0.1/resolve/main/chatrlabs-omni-turbo-8step-fp32.safetensors?download=true"
+
+# LoRAs (Civitai — uses CIVITAI_TOKEN env var via curl -fSL)
+dl_civitai "$MODELS/loras" "3457355" "3358473" "NaturalSkinDetail-V1_Qwen_image_2.1.safetensors"
+dl_civitai "$MODELS/loras" "3349565" "3236680" "lenovo_qwen21.safetensors"
+dl_civitai "$MODELS/loras" "3352079" "3239364" "nicegirls_v2_qwen21.safetensors"
+dl_civitai "$MODELS/loras" "3364470" "3252343" "qwen-image-2.1-consistency.safetensors"
+dl_civitai "$MODELS/loras" "3363600" "3251418" "Qwen2.1_Anything2RealCharacters.safetensors"
+dl_civitai "$MODELS/loras" "3351025" "3238196" "Qwen-Image-2.1-viggle-turbo-4step-lora-r64.safetensors"
+dl_civitai "$MODELS/loras" "3363920" "3251755" "Fusion_2000.safetensors"
+dl_civitai "$MODELS/loras" "3352222" "3239474" "grainscape_qwen21.safetensors"
+dl_civitai "$MODELS/loras" "3441588" "3339692" "cndamiph_Candid_Amateur_iPhone_Qwen21_v1.safetensors"
+dl_civitai "$MODELS/loras" "3385540" "3274370" "V2_Qwen_image_2.1_B.safetensors"
 
 echo "============================================================"
 echo "[2/2] Downloading essential upscale models -> $MODELS/upscale_models"
