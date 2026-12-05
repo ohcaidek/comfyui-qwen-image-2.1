@@ -7,7 +7,6 @@ Docker image for Vast.ai (`ghcr.io/ohcaidek/comfyui-qwen-image-2.1:latest`) pre-
 - **Diffusion Models (`diffusion_models/`):**
   - `qwen_image_2.1_bf16.safetensors` (`13.25 GiB`) & `qwen_image_2.1_int8_convrot.safetensors` (`6.76 GiB`)
   - `qwen_image_2.1_turbo_bf16.safetensors` (`13.25 GiB`) & `qwen_image_2.1_turbo_int8_convrot.safetensors` (`6.76 GiB`)
-  - `REDQW21-UNLOCKED-v2-FP8-ComfyMCP-builtwithqwen.safetensors` (`6.63 GiB`, Civitai `3370753`, requires `CIVITAI_TOKEN`)
 - **Text Encoders (`text_encoders/`):**
   - `qwen3vl_8b_bf16.safetensors` (`16.33 GiB`) & `qwen3vl_8b_int8_convrot.safetensors` (`8.71 GiB`)
   - `qwen3.5_9b_qwen_image_2.1_pe_i2i.int8_convrot.safetensors` (`8.82 GiB`)
@@ -46,4 +45,4 @@ Docker image for Vast.ai (`ghcr.io/ohcaidek/comfyui-qwen-image-2.1:latest`) pre-
   ```text
   -p 1111:1111 -p 8080:8080 -p 8188:8188 -e OPEN_BUTTON_PORT="1111" -e OPEN_BUTTON_TOKEN="1" -e JUPYTER_DIR="/" -e DATA_DIRECTORY="/workspace/" -e PORTAL_CONFIG="localhost:1111:11111:/:Instance Portal|localhost:8188:18188:/:ComfyUI|localhost:8080:18080:/:Jupyter|localhost:8080:18080:/terminals/1:Jupyter Terminal" -e AUTO_DOWNLOAD_MODELS="true" -e CIVITAI_TOKEN="<your_civitai_api_key>"
   ```
-  > Set `CIVITAI_TOKEN` in your Vast.ai Template Environment Variables to auto-download the Civitai diffusion model and 10 Civitai LoRAs.
+  > Set `CIVITAI_TOKEN` in your Vast.ai Template Environment Variables to auto-download the 10 Civitai LoRAs.

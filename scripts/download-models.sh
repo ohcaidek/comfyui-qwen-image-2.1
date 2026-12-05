@@ -118,9 +118,6 @@ dl_aria2 "$MODELS/diffusion_models" \
     "qwen_image_2.1_turbo_int8_convrot.safetensors" \
     "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/diffusion_models/qwen_image_2.1_turbo_int8_convrot.safetensors"
 
-# Civitai FP8 Diffusion Model (FineView / RED QW21 UNLOCKED v2 TI2I — 6.63 GiB, requires CIVITAI_TOKEN)
-dl_civitai "$MODELS/diffusion_models" "3370753" "3258921" "REDQW21-UNLOCKED-v2-FP8-ComfyMCP-builtwithqwen.safetensors"
-
 # Text Encoders (BF16 + INT8) & Prompt Enhancer I2I (INT8)
 dl_aria2 "$MODELS/text_encoders" \
     "qwen3vl_8b_bf16.safetensors" \
