@@ -272,6 +272,63 @@ print(f"[PATCH] Updated {p} with Qwen3-VL-4B/8B Abliterated (HF + GGUF)")
 PY
 fi
 
+# Patch T8 Qwen-Image 2.1 Fun ControlNet Union to support Comfy-Org fused_mlp (gate_up) + int8_convrot via core
+T8_INIT="$CUSTOM_NODES_DIR/Comfyui-Qwen-Image-2.1-Fun-Controlnet-Union-T8/__init__.py"
+if [ -f "$T8_INIT" ]; then
+    "$VENV_PY" - "$T8_INIT" <<'PY'
+import sys
+p = sys.argv[1]
+txt = open(p, encoding="utf-8").read()
+old_native = '''def _native_nodes():
+    try:
+        from comfy_extras.nodes_model_patch import dit_patch_operations
+        from comfy_extras.nodes_qwen import QwenImage21FunControlNetApply
+        from comfy.ldm.qwen_image21.model import QwenImage21FunControl
+    except ImportError:
+        from .union_compat import (
+            dit_patch_operations,
+            QwenImage21FunControl,
+            QwenImage21FunControlNetApply,
+        )
+    return dit_patch_operations, QwenImage21FunControl, QwenImage21FunControlNetApply'''
+new_native = '''def _native_nodes():
+    try:
+        from comfy_extras.nodes_model_patch import dit_patch_operations, ZImageFunControlnet
+        from comfy.ldm.qwen_image21.model import QwenImage21FunControl
+        class _CoreQwen21ApplyAdapter:
+            @staticmethod
+            def execute(model, model_patch, vae, strength=1.0, start_percent=0.0, end_percent=1.0, control_image=None, inpaint_image=None, mask=None):
+                return ZImageFunControlnet().diffsynth_controlnet(
+                    model=model, model_patch=model_patch, vae=vae, image=control_image,
+                    strength=strength, inpaint_image=inpaint_image, mask=mask,
+                    start_percent=start_percent, end_percent=end_percent,
+                )
+        return dit_patch_operations, QwenImage21FunControl, _CoreQwen21ApplyAdapter
+    except ImportError:
+        from .union_compat import (
+            dit_patch_operations,
+            QwenImage21FunControl,
+            QwenImage21FunControlNetApply,
+        )
+        return dit_patch_operations, QwenImage21FunControl, QwenImage21FunControlNetApply'''
+changed = False
+if old_native in txt:
+    txt = txt.replace(old_native, new_native, 1)
+    changed = True
+old_mlp = '''            mlp_ratio=sd["control_blocks.0.img_mlp.proj.weight"].shape[0] // 4096,
+            fused_mlp=False,'''
+new_mlp = '''            mlp_ratio=(sd["control_blocks.0.img_mlp.gate_up.weight"].shape[0] // 2 if "control_blocks.0.img_mlp.gate_up.weight" in sd else sd["control_blocks.0.img_mlp.proj.weight"].shape[0]) // 4096,
+            fused_mlp=("control_blocks.0.img_mlp.gate_up.weight" in sd),'''
+if old_mlp in txt:
+    txt = txt.replace(old_mlp, new_mlp, 1)
+    changed = True
+if changed:
+    open(p, "w", encoding="utf-8").write(txt)
+    print(f"[PATCH] Patched {p} (Comfy-Org fused_mlp + core adapter)")
+PY
+    "$VENV_PY" -m py_compile "$T8_INIT"
+fi
+
 echo "=== Verifying PyTorch, comfy-kitchen, accelerate & accelerators were NOT downgraded ==="
 "$VENV_PY" -c "
 import torch, triton, sageattention, transformers, accelerate, llama_cpp

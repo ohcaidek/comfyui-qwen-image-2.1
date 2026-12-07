@@ -145,6 +145,15 @@ dl_aria2 "$MODELS/model_patches/Qwen2.1" \
     "qwen_image_2.1_fun_controlnet_union_int8_convrot.safetensors" \
     "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/model_patches/qwen_image_2.1_fun_controlnet_union_int8_convrot.safetensors"
 
+# Symlink Comfy-Org Union checkpoints into models/controlnet/ for T8 QwenImage21UnionLoader (0 extra disk)
+mkdir -p "$MODELS/controlnet"
+[ -f "$MODELS/model_patches/Qwen2.1/qwen_image_2.1_fun_controlnet_union_int8_convrot.safetensors" ] && \
+    ln -sfn "$MODELS/model_patches/Qwen2.1/qwen_image_2.1_fun_controlnet_union_int8_convrot.safetensors" \
+            "$MODELS/controlnet/Qwen-Image-2.1-Fun-Controlnet-Union-ComfyUI.safetensors"
+[ -f "$MODELS/model_patches/Qwen2.1/qwen_image_2.1_fun_controlnet_union_bf16.safetensors" ] && \
+    ln -sfn "$MODELS/model_patches/Qwen2.1/qwen_image_2.1_fun_controlnet_union_bf16.safetensors" \
+            "$MODELS/controlnet/Qwen-Image-2.1-Fun-Controlnet-Union-BF16.safetensors"
+
 # LoRAs (Hugging Face — ChatR Labs Uncensored Omni + 8-step Turbo; no default Pruna/Comfy turbo LoRAs)
 dl_aria2 "$MODELS/loras/Qwen2.1" \
     "chatrlabs-omni-lora-v0.1-bf16.safetensors" \
