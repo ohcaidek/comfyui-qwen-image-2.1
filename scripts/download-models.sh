@@ -9,11 +9,11 @@ fi
 MODELS="/workspace/ComfyUI/models"
 
 mkdir -p \
-    "$MODELS/diffusion_models" \
-    "$MODELS/text_encoders" \
-    "$MODELS/vae" \
-    "$MODELS/model_patches" \
-    "$MODELS/loras" \
+    "$MODELS/diffusion_models/Qwen2.1" \
+    "$MODELS/text_encoders/Qwen2.1" \
+    "$MODELS/vae/Qwen2.1" \
+    "$MODELS/model_patches/Qwen2.1" \
+    "$MODELS/loras/Qwen2.1" \
     "$MODELS/upscale_models"
 
 dl_aria2() {
@@ -102,69 +102,69 @@ echo "[1/2] Downloading Qwen-Image 2.1 models (BF16 + INT8) -> $MODELS"
 echo "============================================================"
 
 # Diffusion Models (Base & Turbo — BF16 + INT8)
-dl_aria2 "$MODELS/diffusion_models" \
+dl_aria2 "$MODELS/diffusion_models/Qwen2.1" \
     "qwen_image_2.1_bf16.safetensors" \
     "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/diffusion_models/qwen_image_2.1_bf16.safetensors"
 
-dl_aria2 "$MODELS/diffusion_models" \
+dl_aria2 "$MODELS/diffusion_models/Qwen2.1" \
     "qwen_image_2.1_int8_convrot.safetensors" \
     "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/diffusion_models/qwen_image_2.1_int8_convrot.safetensors"
 
-dl_aria2 "$MODELS/diffusion_models" \
+dl_aria2 "$MODELS/diffusion_models/Qwen2.1" \
     "qwen_image_2.1_turbo_bf16.safetensors" \
     "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/diffusion_models/qwen_image_2.1_turbo_bf16.safetensors"
 
-dl_aria2 "$MODELS/diffusion_models" \
+dl_aria2 "$MODELS/diffusion_models/Qwen2.1" \
     "qwen_image_2.1_turbo_int8_convrot.safetensors" \
     "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/diffusion_models/qwen_image_2.1_turbo_int8_convrot.safetensors"
 
 # Text Encoders (BF16 + INT8) & Prompt Enhancer I2I (INT8)
-dl_aria2 "$MODELS/text_encoders" \
+dl_aria2 "$MODELS/text_encoders/Qwen2.1" \
     "qwen3vl_8b_bf16.safetensors" \
     "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3vl_8b_bf16.safetensors"
 
-dl_aria2 "$MODELS/text_encoders" \
+dl_aria2 "$MODELS/text_encoders/Qwen2.1" \
     "qwen3vl_8b_int8_convrot.safetensors" \
     "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3vl_8b_int8_convrot.safetensors"
 
-dl_aria2 "$MODELS/text_encoders" \
+dl_aria2 "$MODELS/text_encoders/Qwen2.1" \
     "qwen3.5_9b_qwen_image_2.1_pe_i2i.int8_convrot.safetensors" \
     "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3.5_9b_qwen_image_2.1_pe_i2i.int8_convrot.safetensors"
 
 # VAE
-dl_aria2 "$MODELS/vae" \
+dl_aria2 "$MODELS/vae/Qwen2.1" \
     "qwen_image_2.1_vae_bf16.safetensors" \
     "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/vae/qwen_image_2.1_vae_bf16.safetensors"
 
 # ControlNet Union (BF16 + INT8)
-dl_aria2 "$MODELS/model_patches" \
+dl_aria2 "$MODELS/model_patches/Qwen2.1" \
     "qwen_image_2.1_fun_controlnet_union_bf16.safetensors" \
     "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/model_patches/qwen_image_2.1_fun_controlnet_union_bf16.safetensors"
 
-dl_aria2 "$MODELS/model_patches" \
+dl_aria2 "$MODELS/model_patches/Qwen2.1" \
     "qwen_image_2.1_fun_controlnet_union_int8_convrot.safetensors" \
     "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/model_patches/qwen_image_2.1_fun_controlnet_union_int8_convrot.safetensors"
 
 # LoRAs (Hugging Face — ChatR Labs Uncensored Omni + 8-step Turbo; no default Pruna/Comfy turbo LoRAs)
-dl_aria2 "$MODELS/loras" \
+dl_aria2 "$MODELS/loras/Qwen2.1" \
     "chatrlabs-omni-lora-v0.1-bf16.safetensors" \
     "https://huggingface.co/chatrlabs/Qwen-Image-2.1-Uncensored-Omni-LoRA-v0.1/resolve/main/chatrlabs-omni-lora-v0.1-bf16.safetensors?download=true"
 
-dl_aria2 "$MODELS/loras" \
+dl_aria2 "$MODELS/loras/Qwen2.1" \
     "chatrlabs-omni-turbo-8step-fp32.safetensors" \
     "https://huggingface.co/chatrlabs/Qwen-Image-2.1-Uncensored-Omni-LoRA-v0.1/resolve/main/chatrlabs-omni-turbo-8step-fp32.safetensors?download=true"
 
 # LoRAs (Civitai — uses CIVITAI_TOKEN env var via curl -fSL)
-dl_civitai "$MODELS/loras" "3457355" "3358473" "NaturalSkinDetail-V1_Qwen_image_2.1.safetensors"
-dl_civitai "$MODELS/loras" "3349565" "3236680" "lenovo_qwen21.safetensors"
-dl_civitai "$MODELS/loras" "3352079" "3239364" "nicegirls_v2_qwen21.safetensors"
-dl_civitai "$MODELS/loras" "3364470" "3252343" "qwen-image-2.1-consistency.safetensors"
-dl_civitai "$MODELS/loras" "3363600" "3251418" "Qwen2.1_Anything2RealCharacters.safetensors"
-dl_civitai "$MODELS/loras" "3351025" "3238196" "Qwen-Image-2.1-viggle-turbo-4step-lora-r64.safetensors"
-dl_civitai "$MODELS/loras" "3363920" "3251755" "Fusion_2000.safetensors"
-dl_civitai "$MODELS/loras" "3352222" "3239474" "grainscape_qwen21.safetensors"
-dl_civitai "$MODELS/loras" "3441588" "3339692" "cndamiph_Candid_Amateur_iPhone_Qwen21_v1.safetensors"
-dl_civitai "$MODELS/loras" "3385540" "3274370" "V2_Qwen_image_2.1_B.safetensors"
+dl_civitai "$MODELS/loras/Qwen2.1" "3457355" "3358473" "NaturalSkinDetail-V1_Qwen_image_2.1.safetensors"
+dl_civitai "$MODELS/loras/Qwen2.1" "3349565" "3236680" "lenovo_qwen21.safetensors"
+dl_civitai "$MODELS/loras/Qwen2.1" "3352079" "3239364" "nicegirls_v2_qwen21.safetensors"
+dl_civitai "$MODELS/loras/Qwen2.1" "3364470" "3252343" "qwen-image-2.1-consistency.safetensors"
+dl_civitai "$MODELS/loras/Qwen2.1" "3363600" "3251418" "Qwen2.1_Anything2RealCharacters.safetensors"
+dl_civitai "$MODELS/loras/Qwen2.1" "3351025" "3238196" "Qwen-Image-2.1-viggle-turbo-4step-lora-r64.safetensors"
+dl_civitai "$MODELS/loras/Qwen2.1" "3363920" "3251755" "Fusion_2000.safetensors"
+dl_civitai "$MODELS/loras/Qwen2.1" "3352222" "3239474" "grainscape_qwen21.safetensors"
+dl_civitai "$MODELS/loras/Qwen2.1" "3441588" "3339692" "cndamiph_Candid_Amateur_iPhone_Qwen21_v1.safetensors"
+dl_civitai "$MODELS/loras/Qwen2.1" "3385540" "3274370" "V2_Qwen_image_2.1_B.safetensors"
 
 echo "============================================================"
 echo "[2/2] Downloading essential upscale models -> $MODELS/upscale_models"

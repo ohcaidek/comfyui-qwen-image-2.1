@@ -4,16 +4,16 @@ Docker image for Vast.ai (`ghcr.io/ohcaidek/comfyui-qwen-image-2.1:latest`) pre-
 
 ## Included Models (Auto-downloaded into `/workspace/ComfyUI/models/`)
 
-- **Diffusion Models (`diffusion_models/`):**
+- **Diffusion Models (`diffusion_models/Qwen2.1/`):**
   - `qwen_image_2.1_bf16.safetensors` (`13.25 GiB`) & `qwen_image_2.1_int8_convrot.safetensors` (`6.76 GiB`)
   - `qwen_image_2.1_turbo_bf16.safetensors` (`13.25 GiB`) & `qwen_image_2.1_turbo_int8_convrot.safetensors` (`6.76 GiB`)
-- **Text Encoders (`text_encoders/`):**
+- **Text Encoders (`text_encoders/Qwen2.1/`):**
   - `qwen3vl_8b_bf16.safetensors` (`16.33 GiB`) & `qwen3vl_8b_int8_convrot.safetensors` (`8.71 GiB`)
   - `qwen3.5_9b_qwen_image_2.1_pe_i2i.int8_convrot.safetensors` (`8.82 GiB`)
-- **VAE (`vae/`):** `qwen_image_2.1_vae_bf16.safetensors` (`0.63 GiB`)
-- **ControlNet Union (`model_patches/`):**
+- **VAE (`vae/Qwen2.1/`):** `qwen_image_2.1_vae_bf16.safetensors` (`0.63 GiB`)
+- **ControlNet Union (`model_patches/Qwen2.1/`):**
   - `qwen_image_2.1_fun_controlnet_union_bf16.safetensors` (`7.03 GiB`) & `qwen_image_2.1_fun_controlnet_union_int8_convrot.safetensors` (`3.52 GiB`)
-- **LoRAs (`loras/`):**
+- **LoRAs (`loras/Qwen2.1/`):**
   - **Hugging Face:** `chatrlabs-omni-lora-v0.1-bf16.safetensors` (`0.63 GiB`) + `chatrlabs-omni-turbo-8step-fp32.safetensors` (`0.63 GiB`) — load both together on `qwen_image_2.1` Base (8 steps, CFG 1.0)
   - **Civitai (10 LoRAs, requires `CIVITAI_TOKEN`):**
     - `NaturalSkinDetail-V1_Qwen_image_2.1.safetensors` (`3457355`)
