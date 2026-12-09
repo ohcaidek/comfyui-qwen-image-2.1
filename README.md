@@ -5,14 +5,21 @@ Docker image for Vast.ai (`ghcr.io/ohcaidek/comfyui-qwen-image-2.1:latest`) pre-
 ## Included Models (Auto-downloaded into `/workspace/ComfyUI/models/`)
 
 - **Diffusion Models (`diffusion_models/Qwen2.1/`):**
-  - `qwen_image_2.1_bf16.safetensors` (`13.25 GiB`) & `qwen_image_2.1_int8_convrot.safetensors` (`6.76 GiB`)
-  - `qwen_image_2.1_turbo_bf16.safetensors` (`13.25 GiB`) & `qwen_image_2.1_turbo_int8_convrot.safetensors` (`6.76 GiB`)
+  - `qwen_image_2.1_int8_convrot.safetensors` (`6.76 GiB`)
+  - `qwen_image_2.1_turbo_int8_convrot.safetensors` (`6.76 GiB`)
+  - `qwen-image-2.1-step90000-INT8-ConvRot-comfy.safetensors` (`6.92 GiB`, ChatR Labs Uncensored Omni step 90k)
+  - `BigLoveQiara1_int8.safetensors` (`6.86 GiB`, Civitai `3440202`, requires `CIVITAI_TOKEN`)
+  - `Ray_Qwen2.1_Edit_Turbo_v1.3_int8convrot.safetensors` (`6.86 GiB`, Civitai `3395380`, requires `CIVITAI_TOKEN`)
 - **Text Encoders (`text_encoders/Qwen2.1/`):**
-  - `qwen3vl_8b_bf16.safetensors` (`16.33 GiB`) & `qwen3vl_8b_int8_convrot.safetensors` (`8.71 GiB`)
+  - `qwen3vl_8b_int8_convrot.safetensors` (`8.71 GiB`)
+  - `qwen3vl_8b_abliterated_int8_convrot.safetensors` (`8.71 GiB`, NidAll Abliterated INT8 ConvRot)
   - `qwen3.5_9b_qwen_image_2.1_pe_i2i.int8_convrot.safetensors` (`8.82 GiB`)
-- **VAE (`vae/Qwen2.1/`):** `qwen_image_2.1_vae_bf16.safetensors` (`0.63 GiB`)
-- **ControlNet Union (`model_patches/Qwen2.1/`):**
-  - `qwen_image_2.1_fun_controlnet_union_bf16.safetensors` (`7.03 GiB`) & `qwen_image_2.1_fun_controlnet_union_int8_convrot.safetensors` (`3.52 GiB`)
+- **VAEs (`vae/Qwen2.1/`):**
+  - `qwen_image_2.1_vae_bf16.safetensors` (`0.63 GiB`)
+  - `texture_fix_vae_for_qwen_image_2.1_bf16.safetensors` (`0.63 GiB`, madebyollin Texture-Fix)
+  - `None-qwenimage2.1-vae_comfy_fp32.safetensors` (`1.26 GiB`, None VAE FP32 ComfyUI)
+- **ControlNet Union (`model_patches/Qwen2.1/` + symlink in `controlnet/`):**
+  - `qwen_image_2.1_fun_controlnet_union_int8_convrot.safetensors` (`3.52 GiB`)
 - **LoRAs (`loras/Qwen2.1/`):**
   - **Hugging Face:** `chatrlabs-omni-lora-v0.1-bf16.safetensors` (`0.63 GiB`) + `chatrlabs-omni-turbo-8step-fp32.safetensors` (`0.63 GiB`) — load both together on `qwen_image_2.1` Base (8 steps, CFG 1.0)
   - **Civitai (10 LoRAs, requires `CIVITAI_TOKEN`):**
@@ -27,6 +34,9 @@ Docker image for Vast.ai (`ghcr.io/ohcaidek/comfyui-qwen-image-2.1:latest`) pre-
     - `cndamiph_Candid_Amateur_iPhone_Qwen21_v1.safetensors` (`3441588`)
     - `V2_Qwen_image_2.1_B.safetensors` (`3385540`)
 - **Upscale Models (`upscale_models/`):** `4x-UltraSharp.pth`, `4xPurePhoto-RealPLSKR.pth`
+- **Vision / Caption GGUF (`LLM/GGUF/`, VRAM-aware):**
+  - `Qwen3.5-9B-Uncensored-HauhauCS-Aggressive` (`Q8_0` / `Q6_K` / `Q4_K_M` + `mmproj`)
+  - `JoyCaption Beta One` (`Q8_0` / `Q6_K` / `Q4_K_M` + `mmproj`, shared via 0-byte symlinks between `ComfyUI-JoyCaption` & patched `ComfyUI-QwenVL`)
 
 ## RTX 4090 & RTX 5090 Acceleration
 
@@ -40,7 +50,7 @@ Docker image for Vast.ai (`ghcr.io/ohcaidek/comfyui-qwen-image-2.1:latest`) pre-
 - **Image:** `ghcr.io/ohcaidek/comfyui-qwen-image-2.1:latest`
 - **Launch Mode:** `Jupyter + SSH` (`Use Jupyter Lab interface` **UNCHECKED**)
 - **On-start Script:** `entrypoint.sh`
-- **Disk:** `>= 180–220 GB` ephemeral disk (`/workspace`); optional 35 GB persistent volume mounted at `/storage` (never `/workspace`).
+- **Disk:** `>= 160–190 GB` ephemeral disk (`/workspace`); optional 35 GB persistent volume mounted at `/storage` (never `/workspace`).
 - **Docker Options:**
   ```text
   -p 1111:1111 -p 8080:8080 -p 8188:8188 -e OPEN_BUTTON_PORT="1111" -e OPEN_BUTTON_TOKEN="1" -e JUPYTER_DIR="/" -e DATA_DIRECTORY="/workspace/" -e PORTAL_CONFIG="localhost:1111:11111:/:Instance Portal|localhost:8188:18188:/:ComfyUI|localhost:8080:18080:/:Jupyter|localhost:8080:18080:/terminals/1:Jupyter Terminal" -e AUTO_DOWNLOAD_MODELS="true" -e CIVITAI_TOKEN="<your_civitai_api_key>"
