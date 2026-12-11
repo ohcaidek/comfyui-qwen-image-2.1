@@ -100,3 +100,5 @@ https://github.com/matlowai/ComfyUI-MAINodes.git
 https://github.com/tazmannner/ComfyUI-H3-AnimeCadence.git
 https://github.com/GACLove/ComfyUI-VFI.git
 https://github.com/T8mars/Comfyui-Qwen-Image-2.1-Fun-Controlnet-Union-T8.git
+https://github.com/city96/ComfyUI-GGUF.git
+https://github.com/kijai/ComfyUI-Lotus.git
